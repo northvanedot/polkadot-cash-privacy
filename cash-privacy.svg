@@ -77,5 +77,6 @@
   <!-- footer -->
   <line x1="80" y1="818" x2="1520" y2="818" stroke="#2a2725" stroke-width="2"/>
   
-  <text x="1520" y="858" class="t" font-size="18" text-anchor="end">Northvane</text>
+  <text x="80" y="860" class="t" font-size="21" style="fill:#4ade80">As far as I can find, CASH is the only stablecoin where who paid is hidden by default, in an app made for everyday people.</text>
+  <text x="1520" y="860" class="t" font-size="18" text-anchor="end">Northvane</text>
 </svg>
