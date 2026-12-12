@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASH Privacy</title>
+<meta name="description" content="How private CASH in the Polkadot app is, and where privacy can leak. Independent research by Northvane.">
+<link rel="icon" href="icon.png">
+<style>
+  /* One reading column; tables scroll sideways inside their own box on phones. */
+  @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+  @font-face { font-family: "DM Serif Display"; src: url("fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  :root {
+    --bg: #0f0f0f; --panel: #1c1917; --ink: #fafaf9; --muted: #a8a29e; --line: #2e2a27;
+    --green: #4ade80; --green-bg: #0f2a1a; --orange: #fb923c;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "DM Serif Display", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 var(--body); -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding-block: 3rem 4rem; padding-inline: 18px; }
+  h1 { font: 400 clamp(2.2rem, 7vw, 3.2rem)/1.08 var(--display); margin: 0 0 1rem; text-wrap: balance; }
+  h2 { font: 400 1.7rem/1.2 var(--display); margin: 2.8rem 0 0.8rem; text-wrap: balance; }
+  p, li { color: #e7e5e4; }
+  .note { color: var(--muted); font-size: 0.95rem; border-left: 3px solid var(--green); padding-left: 0.9rem; margin: 0 0 1.8rem; }
+  .hero { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); display: block; margin: 0 0 1rem; }
+  .tags { font-size: 0.9rem; color: var(--muted); }
+  .t { font-family: var(--mono); font-size: 0.8em; color: var(--green); white-space: nowrap; }
+  code { font-family: var(--mono); font-size: 0.85em; background: var(--panel); padding: 0.1em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+  ol, ul { padding-left: 1.3rem; }
+  li { margin: 0.35rem 0; }
+  .wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; background: var(--panel); }
+  tr:last-child td { border-bottom: 0; }
+  tr.cash td { background: var(--green-bg); }
+  .yes { color: var(--green); }
+  .no { color: var(--orange); }
+  .headline { font: 400 1.35rem/1.4 var(--display); border: 1px solid var(--green); background: var(--green-bg); border-radius: 14px; padding: 1rem 1.2rem; margin: 1.4rem 0; }
+  .src li { color: var(--muted); font-size: 0.92rem; }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  a { color: var(--green); }
+</style>
+</head>
+<body>
+<main>
+  <h1>How private is CASH in the Polkadot app?</h1>
+  <p class="note">Independent research by Northvane. I'm an independent developer, not affiliated with Parity or the Polkadot Community Foundation. Everything here is from public source code and my own reads of public chains. Corrections welcome.</p>
+
+  <img class="hero" src="cash-privacy.png" width="3200" height="1800" alt="Diagram: a username and its account are public; CASH coins sit in a shared pool; a payment leaves under an anonymous ring alias, so the payee and amount are public but the payer is not.">
+
+  <h2>The question</h2>
+  <p>The Polkadot app gives you a username and a dollar balance called CASH. People reasonably assume the two are tied together, so that anyone who knows your username can see what you spend. They aren't. But CASH isn't invisible either. This page sets out what anyone reading the chain can and can't see.</p>
+  <p class="tags">Tags: <span class="t">[S]</span> read from source code, <span class="t">[T]</span> observed on chain by me, <span class="t">[D]</span> from a project's own documentation.</p>
+
+  <h2>What CASH is</h2>
+  <ul>
+    <li>CASH is US dollars held as coins. On Polkadot the coins are backed by dotUSD (Asset Hub asset 7873): People Polkadot has one Coinage instance over that asset, with a coin unit of $0.01 <span class="t">[T]</span>.</li>
+    <li>Coins come in fixed sizes, powers of two times $0.01 ($0.01, $0.02 … $5.12 and up). Each coin is held by its own one-time key, not by your account <span class="t">[S]</span>.</li>
+  </ul>
+
+  <h2>How a payment hides the payer</h2>
+  <p>Coins of one size are gathered into a <em>recycler</em>: a ring of coin keys. To pay, your app proves "I hold one of the coins in this ring" with a ring-VRF proof and a one-time alias. The chain can stop the same coin being spent twice, but it can't tell which member paid <span class="t">[S]</span>.</p>
+  <p>On a test payment I made on the Polkadot devnet, the chain recorded <span class="t">[T]</span>:</p>
+  <ol>
+    <li><code>Coinage.LitePeopleFreeUnloadTokenConsumed</code>: the fee came from a free token that every verified person gets each period. It records the period, not the person.</li>
+    <li><code>Coinage.RecyclerAliasUnloaded</code>: coins left the ring under an anonymous alias.</li>
+    <li><code>Coinage.RecyclerUnloadedIntoExternalAssetAndLoadedCoins</code>: the shop account received exactly $0.10, and the change went back into the pool as fresh coins.</li>
+  </ol>
+  <p>My account and username appear nowhere in that payment.</p>
+
+  <h2>What stays public</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Anyone can see</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Which account owns a username</td><td><code>Resources.UsernameOwnerOf</code> on the People chain is a public map <span class="t">[T]</span></td></tr>
+      <tr><td>That account's ordinary balances</td><td>Normal token balances are public on every chain <span class="t">[T]</span></td></tr>
+      <tr><td>Who received a shop payment, and how much</td><td>Paying out to an account is a normal transfer <span class="t">[S][T]</span></td></tr>
+      <tr><td>Coin sizes moving through the pool</td><td>Sizes are part of the coin <span class="t">[S]</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>So a username and the CASH it spends are not linked on chain.</p>
+
+  <h2>Where privacy can leak</h2>
+  <p>Only at the edges, and only in certain patterns. A payment is hidden among the other coins of the same size in the pool, so it's as private as that crowd is large. In theory, privacy can leak when:</p>
+  <ul>
+    <li><strong>You load an amount and spend the same amount soon after.</strong> Loading is visible, and so is who received a payout and how much. $10 in followed by $10 out moments later is easy to connect.</li>
+    <li><strong>You use a coin size few other people hold.</strong> Large sizes have fewer people in them, so a big coin is easier to trace back to the load that created it than a small one.</li>
+    <li><strong>Your change follows you.</strong> Leftover coins from one payment can tie it to your next one.</li>
+  </ul>
+  <p>Everyday use avoids all three: spend small amounts at different times from a balance you loaded earlier. Privacy also grows on its own as more people use CASH, because every new coin widens the crowd.</p>
+  <p>The app's three privacy settings deal with the third point <span class="t">[T]</span>. <em>Fastest</em> keeps your change as coins. <em>Most private</em> puts the change back into the pool right after paying, so it can't link your payments. <em>Balanced</em> sits between the two.</p>
+
+  <h2>How it compares, for stablecoins</h2>
+  <div class="wrap"><table>
+    <thead><tr><th></th><th>Payer hidden</th><th>Payee hidden</th><th>Amount hidden</th><th>Private by default</th><th>Who it's for</th></tr></thead>
+    <tbody>
+      <tr class="cash"><td><strong>CASH, Polkadot app</strong></td><td class="yes">Yes, within a ring</td><td class="no">No, for payouts</td><td class="no">No, coin sizes</td><td class="yes"><strong>Yes</strong></td><td>Everyday app</td></tr>
+      <tr><td>Ordinary USDC / USDT</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td>Everyone; fully public</td></tr>
+      <tr><td>Railgun (Ethereum and EVM chains)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No, you shield first</td><td>DeFi users <span class="t">[D]</span></td></tr>
+      <tr><td>Privacy Pools v2 (Ethereum, BNB, Citrea)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No, you deposit first</td><td>Crypto users; deposits screened <span class="t">[D]</span></td></tr>
+      <tr><td>Solana confidential balances</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No, opt-in per token and account</td><td>Developers; issuer may hold an auditor key <span class="t">[D]</span></td></tr>
+      <tr><td>Zcash</td><td colspan="5">No shielded dollar yet; shielded assets (ZIP 226) are a draft <span class="t">[D]</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>More private dollar payments exist. Railgun and Privacy Pools v2 hide the payee and the amount as well. But you have to move your money into them on purpose, and they're tools for people who already use crypto.</p>
+  <p class="headline">As far as I can find, CASH is the only stablecoin where who paid is hidden by default, in an app made for everyday people.</p>
+
+  <h2>Sources</h2>
+  <ul class="src">
+    <li>Coinage pallet: <code>paritytech/individuality-community</code>, <code>pallets/coinage/src/lib.rs</code> and <code>recycler_manager.rs</code> (read at commit <code>53482ba</code>)</li>
+    <li>Chain reads: People Polkadot (Coinage instance, usernames) and the Polkadot Products Devnet (the test payment), December 2026</li>
+    <li>Railgun: docs.railgun.org/wiki/learn/overview</li>
+    <li>Privacy Pools v2: docs.privacypools.com (last updated 22 September 2026)</li>
+    <li>Solana confidential balances: solana.com/docs/tokens/extensions/confidential-transfer</li>
+    <li>Zcash ZIP 226: zips.z.cash/zip-0226 (status: Draft)</li>
+  </ul>
+  <p class="tags">Checked December 2026. These systems change quickly; dated claims may go stale.</p>
+
+  <footer><span>Full write-up and sources: github.com/northvanedot/polkadot-cash-privacy</span><span>Northvane</span></footer>
+</main>
+</body>
+</html>

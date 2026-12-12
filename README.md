@@ -6,6 +6,9 @@ reads of public chains. Corrections welcome.
 
 ![Your Polkadot username and your CASH aren't linked on chain](cash-privacy.png)
 
+Also as a page you can open in the Polkadot app's devnet build: **cashprivacy.dot**
+(or in a browser at cashprivacy.dev-dot.li).
+
 ## The question
 
 The Polkadot app gives you a username and a dollar balance called CASH. People reasonably
