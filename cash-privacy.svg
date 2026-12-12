@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a8a29e"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/>
+    </marker>
+    <style>
+      .t { font-family: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #fafaf9; }
+      .h { font-family: "DM Serif Display", Georgia, serif; fill: #fafaf9; }
+      .m { fill: #a8a29e; }
+      .mono { font-family: "SF Mono", Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#0f0f0f"/>
+
+  <!-- title -->
+  <text x="80" y="110" class="h" font-size="58">Your Polkadot username and your CASH</text>
+  <text x="80" y="178" class="h" font-size="58">aren't linked on chain</text>
+  <text x="80" y="226" class="t m" font-size="24">How a CASH payment looks to anyone reading the chain</text>
+
+  <!-- zone labels -->
+  <text x="80" y="300" class="t" font-size="20" letter-spacing="3" fill="#fb923c">PUBLIC</text>
+  <text x="620" y="300" class="t" font-size="20" letter-spacing="3" fill="#4ade80">PRIVATE</text>
+  <text x="1160" y="300" class="t" font-size="20" letter-spacing="3" fill="#fb923c">PUBLIC</text>
+
+  <!-- left: username -> account -->
+  <rect x="80" y="325" width="400" height="120" rx="18" fill="#1c1917" stroke="#44403c" stroke-width="2"/>
+  <text x="110" y="373" class="t m" font-size="20">Username</text>
+  <text x="110" y="415" class="t mono" font-size="28">quiet-otter.07</text>
+
+  <line x1="280" y1="447" x2="280" y2="497" stroke="#a8a29e" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="80" y="505" width="400" height="160" rx="18" fill="#1c1917" stroke="#44403c" stroke-width="2"/>
+  <text x="110" y="553" class="t m" font-size="20">Its account</text>
+  <text x="110" y="595" class="t mono" font-size="26">5Abc…xyz9</text>
+  <text x="110" y="628" class="t m" font-size="19">Anyone can look this up,</text>
+  <text x="110" y="652" class="t m" font-size="19">along with its plain balances</text>
+
+  <!-- middle: the pool -->
+  <rect x="620" y="325" width="400" height="340" rx="18" fill="#0f2a1a" stroke="#4ade80" stroke-width="2"/>
+  <text x="650" y="373" class="t" font-size="26">The CASH pool</text>
+  <text x="650" y="410" class="t m" font-size="19">Coins sit at one-time keys,</text>
+  <text x="650" y="436" class="t m" font-size="19">not in anyone's account</text>
+  <!-- coins -->
+  <g class="t mono" font-size="17" fill="#0f0f0f">
+    <circle cx="690" cy="500" r="38" fill="#4ade80"/><text x="690" y="506" text-anchor="middle">$5.12</text>
+    <circle cx="785" cy="500" r="32" fill="#4ade80" opacity="0.85"/><text x="785" y="506" text-anchor="middle">$2.56</text>
+    <circle cx="870" cy="500" r="27" fill="#4ade80" opacity="0.7"/><text x="870" y="506" text-anchor="middle" font-size="15">$1.28</text>
+    <circle cx="945" cy="500" r="23" fill="#4ade80" opacity="0.55"/><text x="945" y="506" text-anchor="middle" font-size="13">$0.64</text>
+  </g>
+  <text x="650" y="580" class="t" font-size="20">A payment leaves under a ring alias:</text>
+  <text x="650" y="610" class="t m" font-size="19">the chain proves one of the members paid,</text>
+  <text x="650" y="636" class="t m" font-size="19">never which one</text>
+
+  <!-- right: payee -->
+  <rect x="1160" y="325" width="360" height="340" rx="18" fill="#1c1917" stroke="#44403c" stroke-width="2"/>
+  <text x="1190" y="373" class="t m" font-size="20">Payment received</text>
+  <text x="1190" y="425" class="t" font-size="24">To: shop account</text>
+  <text x="1190" y="465" class="t" font-size="24">Amount: $0.10</text>
+  <text x="1190" y="530" class="t m" font-size="20">From:</text>
+  <text x="1190" y="568" class="t mono" font-size="26" fill="#4ade80">anonymous alias</text>
+  <text x="1190" y="630" class="t m" font-size="19">Change goes back into the pool</text>
+
+  <!-- arrows -->
+  <line x1="488" y1="585" x2="612" y2="585" stroke="#a8a29e" stroke-width="3" stroke-dasharray="8 8" marker-end="url(#arr)"/>
+  <text x="550" y="567" class="t m" font-size="16" text-anchor="middle">load</text>
+  <line x1="1028" y1="495" x2="1152" y2="495" stroke="#4ade80" stroke-width="3" marker-end="url(#arrG)"/>
+  <text x="1090" y="477" class="t" font-size="16" text-anchor="middle" fill="#4ade80">pay</text>
+
+  <!-- caveat -->
+  <text x="80" y="738" class="t" font-size="22">Hidden: who paid.  Visible: who owns a username, plain balances, who received and how much.</text>
+  <text x="80" y="774" class="t m" font-size="21">Moving money into or out of CASH is where privacy can leak, so treat those edges with care.</text>
+
+  <!-- footer -->
+  <line x1="80" y1="818" x2="1520" y2="818" stroke="#2a2725" stroke-width="2"/>
+  
+  <text x="1520" y="858" class="t" font-size="18" text-anchor="end">Northvane</text>
+</svg>
